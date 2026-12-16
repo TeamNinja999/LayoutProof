@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LayoutProof demo · Field Notes</title>
+<style>
+  * {box-sizing: border-box}
+  body {margin:0; background:#f7f6ef; color:#143a35; font:16px/1.5 system-ui}
+  main {margin:auto; max-width:640px; padding:28px}
+  header {letter-spacing:.14em; font-size:12px; font-weight:800}
+  h1 {font: bold 38px Georgia; margin:42px 0 18px}
+  #tracks {padding:24px; background:#c6e8c8; border-radius:16px; font-weight:700}
+  #trip {white-space:nowrap}
+  section {display:flex; justify-content:space-between; position:relative; margin:32px 0}
+  footer {position:relative}
+  button {width:100%; font:inherit; padding:16px; color:white; background:#103830; border:0; border-radius:12px}
+  #notice {display:none}
+  @media(max-width:480px) {
+    #tracks {width:510px}
+    #trip {overflow:hidden; width:144px}
+    #time {position:absolute; left:48px}
+    #notice {display:grid; place-items:center; position:absolute; inset:0; background:#ffd5a1; border-radius:12px}
+  }
+</style>
+<main>
+  <header>FIELD NOTES &nbsp; / &nbsp; 01</header>
+  <h1>Weekend walks</h1>
+  <div id="tracks">Riverside trail &nbsp; • &nbsp; 6 km</div>
+  <p id="trip">Meet beside the old lighthouse</p>
+  <section><span id="day">Saturday morning</span><span id="time">08.30 AM</span></section>
+  <footer><button id="book">Join walk</button><div id="notice">Booking opens soon</div></footer>
+</main>
+</html>

@@ -1,0 +1,48 @@
+{
+  "name": "layoutproof",
+  "version": "0.1.0",
+  "description": "Find responsive layout regressions in Chromium. Local CLI, JSON and standalone visual reports.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TeamNinja999/LayoutProof.git"
+  },
+  "bugs": "https://github.com/TeamNinja999/LayoutProof/issues",
+  "homepage": "https://github.com/TeamNinja999/LayoutProof#readme",
+  "bin": {
+    "layoutproof": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "assets/icon.png",
+    "assets/banner.png",
+    "assets/report.png",
+    "docs/validation.md",
+    "CONTRIBUTING.md",
+    "examples/broken.html"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "prepack": "npm run build"
+  },
+  "keywords": [
+    "playwright",
+    "responsive",
+    "css",
+    "layout",
+    "testing",
+    "cli"
+  ],
+  "dependencies": {
+    "playwright": "1.66.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "~6.0.0"
+  }
+}
