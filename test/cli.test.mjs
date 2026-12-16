@@ -24,10 +24,10 @@ test("widths are sorted, inclusive on step boundaries and deduplicated", () => {
     assert.throws(() => widthsFor(arg));
 });
 
-test("invalid args return 2 and the help command works without launching a browser", () => {
+test("invalid args return 2 and the help command works without launching a browser", async () => {
   assert.equal(run("--widths", "0", "example.html").status, 2);
   assert.equal(run("--help").status, 0);
-  assert.equal(run("--version").stdout.trim(), "0.1.0");
+  assert.equal(run("--version").stdout.trim(), JSON.parse(await readFile("package.json", "utf8")).version);
   assert.throws(() => parse(["examples", "--report", "examples/index.html"]));
   assert.throws(() => parse(["examples", "--fail-on", "silent"]));
 });
@@ -86,6 +86,25 @@ test("browser rules and standalone HTML report", async t => {
     await page.setContent("<!doctype html><body>" + body);
     return page.evaluate(detect);
   };
+  await t.test("interactive demo isolates the 480px breakpoint and toggles example fixes", async () => {
+    const files = new Map([["index.html","text/html"],["site.js","text/javascript"],["sample.html","text/html"],["site.css","text/css"],["mark.png","image/png"]]);
+    await page.route("https://layoutproof.test/**", async route => {
+      const file = new URL(route.request().url()).pathname.slice(1);
+      if (!files.has(file)) return route.abort();
+      await route.fulfill({path: "docs/" + file, contentType: files.get(file) + (file.endsWith(".png") ? "" : "; charset=utf-8")});
+    });
+    await page.goto("https://layoutproof.test/index.html");
+    const count = n => page.waitForFunction(value => document.querySelectorAll("#marks > div").length === value, n, {timeout: 5000});
+    await count(4);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.click("#fixed");
+    await count(0);
+    await page.click("#broken");
+    await count(4);
+    await page.click('.presets [data-set="481"]');
+    await count(0);
+    await page.goto("about:blank");
+  });
   await t.test("intentional cropping, scroll regions, line clamping and hidden UI stay quiet", async () => {
     const issues = await inspect(`
       <div style="overflow:auto;width:200px"><div style="width:900px">Scroll</div></div>

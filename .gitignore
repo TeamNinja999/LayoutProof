@@ -6,3 +6,4 @@ layoutproof-report*
 .env*
 .DS_Store
 *.log
+build/

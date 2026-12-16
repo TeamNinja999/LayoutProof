@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+ <Product Id="*" Name="LayoutProof" Manufacturer="TeamNinja999" Language="1033"
+   Version="$(var.Version)" UpgradeCode="D6C19724-4D1A-438E-A880-D96FE68123DC">
+  <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser" InstallPrivileges="limited" Platform="x64"/>
+  <MajorUpgrade DowngradeErrorMessage="A newer version of LayoutProof is already installed."/>
+  <MediaTemplate EmbedCab="yes" CompressionLevel="high"/>
+  <Icon Id="LayoutProof.ico" SourceFile="LayoutProof.ico"/>
+  <Property Id="ARPPRODUCTICON" Value="LayoutProof.ico"/>
+  <Property Id="ARPURLINFOABOUT" Value="https://github.com/TeamNinja999/LayoutProof"/>
+  <Directory Id="TARGETDIR" Name="SourceDir">
+   <Directory Id="LocalAppDataFolder">
+    <Directory Id="UserPrograms" Name="Programs">
+     <Directory Id="INSTALLDIR" Name="LayoutProof"/>
+    </Directory>
+   </Directory>
+   <Directory Id="ProgramMenuFolder">
+    <Component Id="Menu" Guid="D7E972CF-1B78-4DD3-8B65-44B1B56BB9C0" Win64="yes">
+     <Shortcut Id="Shortcut" Name="LayoutProof" Target="[#Launcher]" WorkingDirectory="INSTALLDIR" Icon="LayoutProof.ico"/>
+     <RemoveFolder Id="CleanApp" Directory="INSTALLDIR" On="uninstall"/>
+     <RegistryValue Root="HKCU" Key="Software\TeamNinja999\LayoutProof" Name="Shortcut" Type="integer" Value="1" KeyPath="yes"/>
+    </Component>
+   </Directory>
+  </Directory>
+  <Feature Id="Product" Title="LayoutProof" Level="1">
+   <ComponentGroupRef Id="Files"/>
+   <ComponentRef Id="Menu"/>
+  </Feature>
+  <UIRef Id="WixUI_Minimal"/>
+  <WixVariable Id="WixUILicenseRtf" Value="License.rtf"/>
+ </Product>
+</Wix>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LayoutProof · Interactive layout test</title>
+<meta name="description" content="Resize a real sample and find four responsive layout bugs. Try the open-source desktop app for your own sites.">
+<link rel="icon" href="mark.png">
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<header><nav><a class="brand" href="./"><img src="mark.png" width="36" height="36" alt="">Layout<span>Proof</span></a>
+<div><a href="https://github.com/TeamNinja999/LayoutProof">GitHub ↗</a>
+<a class="primary" href="https://github.com/TeamNinja999/LayoutProof/releases/latest/download/LayoutProof-Windows-x64.msi">Download for Windows</a></div></nav></header>
+<main>
+<div class="intro">
+<p class="kicker">Interactive demo</p>
+<h1>What breaks in one pixel?</h1>
+<p>Switch from <button data-set="480">480 px</button> to <button data-set="481">481 px</button> to see four bugs disappear. Or try the fixes at the same width.</p>
+</div>
+<div class="lab">
+<section class="preview">
+<div class="toolbar"><label for="width">Width</label><input id="width" type="range" min="320" max="800" value="480">
+<output for="width">480 px</output>
+<div class="presets"><button data-set="360">360</button><button data-set="480">480</button><button data-set="481">481</button><button data-set="768">768</button></div></div>
+<div id="desk"><div id="stage"><div class="chrome"><i></i><i></i><i></i><span>field-notes / walks</span></div><div id="screen"><iframe id="sample" src="sample.html" title="Weekend walks example website" height="490" width="480"></iframe><div id="marks"></div></div></div></div>
+</section>
+<aside>
+<div class="switch"><button id="broken" aria-pressed="true">Original</button><button id="fixed" aria-pressed="false">Apply fixes</button></div>
+<h2 aria-live="polite" id="summary">Checking the sample…</h2>
+<div id="issues"></div>
+<p class="fine">The same four rules run in the desktop app. The fixes here are written for this example.</p>
+</aside>
+</div>
+<section class="download">
+<div><h2>Check your own website</h2><p>Install LayoutProof, paste a URL or choose an HTML file, then select <strong>Scan page</strong>. A report opens in your browser with a screenshot at each width.</p>
+<p class="note">Windows x64 · Requires Chrome or Edge · Unsigned build</p></div>
+<div class="actions"><a class="primary" href="https://github.com/TeamNinja999/LayoutProof/releases/latest/download/LayoutProof-Windows-x64.msi">Download installer ↓</a>
+<a href="https://github.com/TeamNinja999/LayoutProof/releases/latest/download/LayoutProof-Portable-x64.zip">Portable ZIP</a></div></section>
+<footer><a href="https://github.com/TeamNinja999/LayoutProof#readme">CLI and other platforms ↗</a><a href="https://github.com/TeamNinja999/LayoutProof/blob/main/docs/field-tests.md">Real website tests ↗</a><a href="https://github.com/TeamNinja999/LayoutProof/issues">Report an issue ↗</a></footer>
+</main></body></html>

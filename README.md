@@ -2,15 +2,53 @@
 
 # <img src="assets/icon.png" width="40" height="40" align="absmiddle" alt=""> LayoutProof
 
-Find the screen widths where a page breaks. LayoutProof opens a URL or local HTML file in Chromium, measures the rendered layout, and highlights potential problems in a standalone report. No account, API key or reference screenshots required.
+**Find the screen widths where your page breaks.** Paste a URL or choose an HTML file. LayoutProof checks for sideways scrolling, cut-off text, overlapping labels and blocked buttons. You get an offline report with marked screenshots and the CSS selectors to inspect.
 
-**[Example page](examples/broken.html) · [Test results](docs/validation.md) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)**
+**[Try the live demo](https://teamninja999.github.io/LayoutProof/) · [Download for Windows x64](https://github.com/TeamNinja999/LayoutProof/releases/latest/download/LayoutProof-Windows-x64.msi) · [Portable ZIP](https://github.com/TeamNinja999/LayoutProof/releases/latest/download/LayoutProof-Portable-x64.zip) · [Real website tests](docs/field-tests.md)**
 
-## Try the demo
+## See a one-pixel difference
 
-From a source checkout with Node.js 22 or later and npm, run
+[Open the interactive demo](https://teamninja999.github.io/LayoutProof/). At **480 px**, the trail card extends past the edge, the meeting point is cut off, two labels overlap and a notice blocks the button. Choose **481** to leave the broken CSS breakpoint. Switch back to **480** and select **Apply fixes** to compare the corrected layout at the same width.
+
+[![Interactive example of the trail card extending beyond a 480px viewport](assets/interactive.png)](https://teamninja999.github.io/LayoutProof/)
+
+The demo runs the detection rules in your browser on a built-in example. Each finding expands to explain the problem. The example has hand-written fixes. To scan other sites, use the desktop app or the CLI.
+
+## Scan your first page without writing code
+
+1. On **Windows 10 or 11 x64**, make sure Chrome or Edge is installed. [Download the installer](https://github.com/TeamNinja999/LayoutProof/releases/latest/download/LayoutProof-Windows-x64.msi), open the MSI and follow the setup prompts. Launch **LayoutProof** from Start. Node.js and Playwright are included.
+2. Prefer a portable copy? [Download the ZIP](https://github.com/TeamNinja999/LayoutProof/releases/latest/download/LayoutProof-Portable-x64.zip), extract the entire archive, open the **app** folder and double-click **LayoutProof.exe**. Keep the files together.
+3. Paste a trusted page address, use **Browse** to select an HTML file, or select **Try broken page** to practice. **Quick check** covers 360, 768 and 1280 px. **Mobile** checks five narrower widths. **Full check** covers eight widths.
+4. Choose **Scan page**. When the scan finishes, your browser opens the report. Use **Open reports folder** to return to earlier scans.
+
+<img src="assets/desktop.png" width="646" alt="Windows app with a page address field, width presets, Scan page and Try broken page buttons">
+
+This is an unsigned Windows build. Windows may show an unknown publisher warning. Use the [release page](https://github.com/TeamNinja999/LayoutProof/releases/latest) to check the published SHA-256 hashes. If your device requires signed apps, use the web demo or a source checkout. The desktop app uses .NET Framework 4.8. For macOS or Linux, use the [CLI](#run-from-source).
+
+## Read the report
+
+![The report marks a wide card in red and three warnings in amber](assets/report.png)
+
+- **Choose a width.** Orange dots mark samples with findings. Compare nearby widths to narrow down the breakpoint.
+- **Match the outline to a finding.** Red marks page overflow. Amber marks warnings that need a visual check. The CSS selector identifies a likely element to inspect.
+- **Confirm the cause.** In the example, the 510px card starts 28px from the left. Its right edge sits at 538px, so it exceeds a 480px window by 58px. Letting the card size itself to its container fixes that case.
+- **Scan again.** Check the width that failed and its neighbors. The scanner measures only the widths you choose.
+
+## Tests on real websites
+
+We scanned **seven public pages at three widths**. At 360px, the [W3C demonstration](https://www.w3.org/WAI/demos/bad/before/home.html) showed an 800px table extending 440px beyond the viewport. At 768px, only 32px extended past the edge. The same page produced no findings at 1280px.
+
+![LayoutProof report on W3C's intentionally inaccessible Before demonstration at 360px](assets/w3c.png)
+
+See the [measurements, screenshots and interpretation](docs/field-tests.md) and [earlier tests across 284 layouts](docs/validation.md). Some historic sites intentionally use fixed widths. A finding tells you where to look.
+
+## Run from source
+
+With Git, Node.js 22 or later and npm installed, run
 
 ```sh
+git clone https://github.com/TeamNinja999/LayoutProof.git
+cd LayoutProof
 npm ci
 npm run build
 npx playwright install chromium
@@ -18,8 +56,6 @@ node dist/cli.js examples/broken.html --widths 320,360,390,480,481,768,1024,1280
 ```
 
 Open `reports/demo.html` in a browser. Select **480** and then **481**. The demo deliberately breaks four things on the smaller side of that boundary. The report shows the elements involved, measurements and screenshots. All data stays in the file.
-
-![LayoutProof report showing the four intentional problems on the demo page](assets/report.png)
 
 ## Check your project
 
@@ -74,5 +110,7 @@ Each sample starts in a new browser context with reduced motion requested. Layou
 The scanner has no telemetry or hosted service. The page runs its own scripts and can make network requests. Use trusted targets. Inspect reports before sharing them, especially screenshots, paths, selectors and private page content.
 
 ## Development
+
+Run `npm run demo` to rebuild the browser sample from the CLI detector, then serve `docs/` over HTTP. The checked-in sample powers GitHub Pages. See [Windows packaging](desktop/README.md) for the installer build and verification steps. LayoutProof is [MIT licensed](LICENSE).
 
 Run `npm test` to compile TypeScript and run the browser and CLI tests. The browser-side rules live in [detect.ts](src/detect.ts), navigation in [scan.ts](src/scan.ts) and the offline viewer in [report.ts](src/report.ts). See the [contribution guide](CONTRIBUTING.md) for how to reproduce a missed issue or false positive.

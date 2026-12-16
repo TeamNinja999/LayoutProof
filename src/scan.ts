@@ -36,7 +36,10 @@ async function launch(choice: Options["browser"]): Promise<Browser> {
   const errors: string[] = [];
   for (const channel of choice === "auto" ? ["chromium", "chrome", "msedge"] : [choice]) {
     try {
-      return await chromium.launch({ channel: channel === "chromium" ? undefined : channel });
+      return await chromium.launch({
+        channel: channel === "chromium" ? undefined : channel,
+        chromiumSandbox: process.platform === "win32"
+      });
     } catch (error) { errors.push(String(error).split("\n")[0]); }
   }
   throw new Error("Cannot start a browser. Run npx playwright install chromium.\n" + errors.join("\n"));

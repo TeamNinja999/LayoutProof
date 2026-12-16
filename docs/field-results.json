@@ -1,0 +1,203 @@
+{
+  "browser": "Chromium 158.0.8127.108",
+  "height": 800,
+  "results": [
+    {
+      "target": "https://www.w3.org/WAI/demos/bad/before/home.html",
+      "samples": [
+        {
+          "width": 360,
+          "findings": [
+            {
+              "rule": "page-overflow",
+              "severity": "error",
+              "selector": "#page > table",
+              "detail": "Document is 440px wider than the viewport.",
+              "rect": {
+                "x": 0,
+                "y": 339,
+                "width": 800,
+                "height": 781
+              }
+            },
+            {
+              "rule": "text-overlap",
+              "severity": "warning",
+              "selector": "#mnav > ul > li:nth-of-type(2) > div > ul > li:nth-of-type(1) > strong",
+              "related": "#mnav > ul > li:nth-of-type(6) > a",
+              "detail": "Text intersects another label by 42 × 16px.",
+              "rect": {
+                "x": 107,
+                "y": 264,
+                "width": 110,
+                "height": 19
+              }
+            }
+          ]
+        },
+        {
+          "width": 768,
+          "findings": [
+            {
+              "rule": "page-overflow",
+              "severity": "error",
+              "selector": "#page > table",
+              "detail": "Document is 32px wider than the viewport.",
+              "rect": {
+                "x": 0,
+                "y": 200,
+                "width": 800,
+                "height": 781
+              }
+            }
+          ]
+        },
+        {
+          "width": 1280,
+          "findings": []
+        }
+      ]
+    },
+    {
+      "target": "https://www.paulgraham.com/articles.html",
+      "samples": [
+        {
+          "width": 360,
+          "findings": [
+            {
+              "rule": "page-overflow",
+              "severity": "error",
+              "selector": "body > table",
+              "detail": "Document is 178px wider than the viewport.",
+              "rect": {
+                "x": 8,
+                "y": 8,
+                "width": 530,
+                "height": 5261
+              }
+            }
+          ]
+        },
+        {
+          "width": 768,
+          "findings": []
+        },
+        {
+          "width": 1280,
+          "findings": []
+        }
+      ]
+    },
+    {
+      "target": "https://www.spacejam.com/1996/",
+      "samples": [
+        {
+          "width": 360,
+          "findings": [
+            {
+              "rule": "page-overflow",
+              "severity": "error",
+              "selector": "body > center > table:nth-of-type(1)",
+              "detail": "Document is 148px wider than the viewport.",
+              "rect": {
+                "x": 8,
+                "y": 86,
+                "width": 500,
+                "height": 6
+              }
+            }
+          ]
+        },
+        {
+          "width": 768,
+          "findings": []
+        },
+        {
+          "width": 1280,
+          "findings": []
+        }
+      ]
+    },
+    {
+      "target": "https://www.tcl-lang.org/",
+      "samples": [
+        {
+          "width": 360,
+          "findings": [
+            {
+              "rule": "page-overflow",
+              "severity": "error",
+              "selector": "html",
+              "detail": "Document is 962px wider than the viewport.",
+              "rect": {
+                "x": 0,
+                "y": 0,
+                "width": 360,
+                "height": 3146
+              }
+            }
+          ]
+        },
+        {
+          "width": 768,
+          "findings": []
+        },
+        {
+          "width": 1280,
+          "findings": []
+        }
+      ]
+    },
+    {
+      "target": "https://www.berkshirehathaway.com/",
+      "samples": [
+        {
+          "width": 360,
+          "findings": []
+        },
+        {
+          "width": 768,
+          "findings": []
+        },
+        {
+          "width": 1280,
+          "findings": []
+        }
+      ]
+    },
+    {
+      "target": "https://teamninja999.github.io/RepoTree/",
+      "samples": [
+        {
+          "width": 360,
+          "findings": []
+        },
+        {
+          "width": 768,
+          "findings": []
+        },
+        {
+          "width": 1280,
+          "findings": []
+        }
+      ]
+    },
+    {
+      "target": "https://example.com/",
+      "samples": [
+        {
+          "width": 360,
+          "findings": []
+        },
+        {
+          "width": 768,
+          "findings": []
+        },
+        {
+          "width": 1280,
+          "findings": []
+        }
+      ]
+    }
+  ]
+}

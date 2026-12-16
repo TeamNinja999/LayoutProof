@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LayoutProof demo · Field Notes</title>
+<style>
+  * {box-sizing: border-box}
+  body {margin:0; background:#f7f6ef; color:#143a35; font:16px/1.5 system-ui}
+  main {margin:auto; max-width:640px; padding:28px}
+  header {letter-spacing:.14em; font-size:12px; font-weight:800}
+  h1 {font: bold 38px Georgia; margin:42px 0 18px}
+  #tracks {padding:24px; background:#c6e8c8; border-radius:16px; font-weight:700}
+  #trip {white-space:nowrap}
+  section {display:flex; justify-content:space-between; position:relative; margin:32px 0}
+  footer {position:relative}
+  button {width:100%; font:inherit; padding:16px; color:white; background:#103830; border:0; border-radius:12px}
+  #notice {display:none}
+  @media(max-width:480px) {
+    #tracks {width:510px}
+    #trip {overflow:hidden; width:144px}
+    #time {position:absolute; left:48px}
+    #notice {display:grid; place-items:center; position:absolute; inset:0; background:#ffd5a1; border-radius:12px}
+  }
+</style>
+<main>
+  <header>FIELD NOTES &nbsp; / &nbsp; 01</header>
+  <h1>Weekend walks</h1>
+  <div id="tracks">Riverside trail &nbsp; • &nbsp; 6 km</div>
+  <p id="trip">Meet beside the old lighthouse</p>
+  <section><span id="day">Saturday morning</span><span id="time">08.30 AM</span></section>
+  <footer><button id="book">Join walk</button><div id="notice">Booking opens soon</div></footer>
+</main>
+<style>
+html {scrollbar-width:none}
+html.fixed #tracks {width:auto}
+html.fixed #trip {width:auto;overflow:visible;white-space:normal}
+html.fixed #time {position:static}
+html.fixed section {flex-wrap:wrap;gap:6px}
+html.fixed #notice {display:none}
+</style>
+<script>
+window.inspectLayout = function detect() {
+    const findings = [];
+    const root = document.documentElement;
+    const viewport = root.clientWidth;
+    const tolerance = 2; // Ignore subpixel rounding and glyph overhang.
+    const styles = new Map();
+    function style(el) {
+        if (!styles.has(el))
+            styles.set(el, getComputedStyle(el));
+        return styles.get(el);
+    }
+    function selector(el) {
+        const names = [];
+        for (let n = el; n; n = n.parentElement) {
+            if (n.id && document.getElementById(n.id) === n) {
+                names.unshift("#" + CSS.escape(n.id));
+                break;
+            }
+            let label = CSS.escape(n.localName);
+            const siblings = n.parentElement?.children;
+            if (siblings && siblings.length > 1) {
+                const same = [...siblings].filter(s => s.localName === n.localName);
+                if (same.length > 1)
+                    label += ":nth-of-type(" + (same.indexOf(n) + 1) + ")";
+            }
+            names.unshift(label);
+            if (n === document.body)
+                break;
+        }
+        return names.join(" > ");
+    }
+    const seen = new Set();
+    function add(rule, el, detail, related) {
+        const key = selector(el);
+        const other = related && selector(related);
+        const id = JSON.stringify([rule, key, other]);
+        if (seen.has(id))
+            return;
+        seen.add(id);
+        const r = el.getBoundingClientRect();
+        findings.push({
+            rule, severity: rule === "page-overflow" ? "error" : "warning",
+            selector: key, related: other, detail,
+            rect: { x: Math.round(r.x), y: Math.round(r.y), width: Math.round(r.width), height: Math.round(r.height) }
+        });
+    }
+    // The page behind a native modal is intentionally inert and may be covered.
+    const modal = document.activeElement?.closest("dialog:modal") ??
+        document.querySelector("dialog:modal");
+    const scope = modal ?? document.body;
+    const elements = [...scope.querySelectorAll("*")].filter(el => el instanceof HTMLElement && el.checkVisibility({ opacityProperty: true, visibilityProperty: true }));
+    const scroller = document.scrollingElement ?? root;
+    const excess = scroller.scrollWidth - viewport;
+    if (excess > tolerance) {
+        const rtl = style(root).direction === "rtl";
+        let candidate = root;
+        let furthest = tolerance;
+        for (const el of [scope, ...elements]) {
+            const r = el.getBoundingClientRect();
+            const spill = rtl ? -r.left : r.right - viewport;
+            if (spill <= furthest || style(el).position === "fixed")
+                continue;
+            let contained = false;
+            for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+                if (style(p).overflowX !== "visible" || style(p).position === "fixed") {
+                    contained = true;
+                    break;
+                }
+            }
+            if (!contained) {
+                candidate = el;
+                furthest = spill;
+            }
+        }
+        add("page-overflow", candidate, "Document is " + excess + "px wider than the viewport.");
+    }
+    // Test five interior points. Ignore nested icons, labels and scrollable offscreen content.
+    const covered = new Set();
+    for (const el of elements) {
+        if (!el.matches('button, a[href], input, select, textarea, [role="button"]') ||
+            el.matches(":disabled") || el.closest("[inert]") || style(el).pointerEvents === "none")
+            continue;
+        const r = el.getBoundingClientRect();
+        if (r.width < 6 || r.height < 6 || r.top < 0 || r.bottom > root.clientHeight ||
+            r.left < 0 || r.right > viewport)
+            continue;
+        const points = [[.5, .5], [.2, .3], [.8, .3], [.2, .7], [.8, .7]];
+        const hits = points.map(([x, y]) => document.elementFromPoint(r.x + r.width * x, r.y + r.height * y));
+        if (hits.every(hit => hit && !el.contains(hit) && !hit.contains(el) &&
+            !(hit.closest("label")?.control === el))) {
+            covered.add(el);
+            add("covered-control", el, "Another element intercepts all five pointer samples.", hits[0]);
+        }
+    }
+    // Measure rendered text fragments, not the enclosing boxes (which often intentionally overlap).
+    const text = [];
+    const range = document.createRange();
+    for (const el of [scope, ...elements]) {
+        if (el.closest("select,textarea,script,style,noscript,[aria-hidden=true]") ||
+            (covered.size && [...covered].some(control => control.contains(el))))
+            continue;
+        for (const node of el.childNodes) {
+            if (node.nodeType !== Node.TEXT_NODE || !node.textContent?.trim())
+                continue;
+            range.selectNodeContents(node);
+            for (const rect of range.getClientRects()) {
+                if (rect.width < 2 || rect.height < 2)
+                    continue;
+                let visible = true;
+                for (let p = el; p && p !== root; p = p.parentElement) {
+                    const s = style(p);
+                    if (s.display === "inline" || (s.overflowX === "visible" && s.overflowY === "visible"))
+                        continue;
+                    const box = p.getBoundingClientRect();
+                    const x = box.left + p.clientLeft;
+                    const y = box.top + p.clientTop;
+                    const dx = Math.max(x - rect.left, rect.right - x - p.clientWidth);
+                    const dy = Math.max(y - rect.top, rect.bottom - y - p.clientHeight);
+                    const clipX = dx > tolerance && ["hidden", "clip"].includes(s.overflowX);
+                    const clipY = dy > tolerance && ["hidden", "clip"].includes(s.overflowY);
+                    if (clipX || clipY) {
+                        if (box.width > 3 && box.height > 3 && s.textOverflow !== "ellipsis" &&
+                            s.webkitLineClamp === "none" && s.clipPath === "none" && s.textIndent !== "-9999px") {
+                            add("clipped-text", p, "Text crosses the " + (clipX ? "horizontal" : "vertical") +
+                                " clipping edge by " + Math.round(clipX ? dx : dy) + "px.");
+                        }
+                        visible = false;
+                        break;
+                    }
+                    if ((dx > tolerance && s.overflowX !== "visible") ||
+                        (dy > tolerance && s.overflowY !== "visible")) {
+                        visible = false;
+                        break;
+                    }
+                }
+                if (visible && rect.right > 0 && rect.left < viewport)
+                    text.push({ el, rect });
+            }
+        }
+    }
+    text.sort((a, b) => a.rect.top - b.rect.top);
+    for (let i = 0; i < text.length; i++) {
+        const a = text[i];
+        for (let j = i + 1; j < text.length && text[j].rect.top < a.rect.bottom; j++) {
+            const b = text[j];
+            if (a.el.contains(b.el) || b.el.contains(a.el))
+                continue;
+            const w = Math.min(a.rect.right, b.rect.right) - Math.max(a.rect.left, b.rect.left);
+            const h = Math.min(a.rect.bottom, b.rect.bottom) - b.rect.top;
+            if (w > 4 && h > Math.min(a.rect.height, b.rect.height) * .45) {
+                add("text-overlap", a.el, "Text intersects another label by " + Math.round(w) + " × " +
+                    Math.round(h) + "px.", b.el);
+            }
+        }
+    }
+    return findings;
+};
+document.querySelector("#book").onclick = function () { this.textContent = "Joined (demo)"; };
+</script>
+</html>
