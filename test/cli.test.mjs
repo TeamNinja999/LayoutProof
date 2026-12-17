@@ -115,6 +115,25 @@ test("browser rules and standalone HTML report", async t => {
       <label><input type="checkbox"> Read</label>`);
     assert.deepEqual(issues, []);
   });
+  await t.test("offscreen skip links and image replacement text stay quiet", async () => {
+    const issues = await inspect(`
+      <nav style="position:absolute;top:-320px">
+        <a style="position:absolute" href="#a">Skip navigation</a>
+        <a style="position:absolute" href="#b">Skip navigation</a>
+      </nav>
+      <div style="overflow:hidden;width:200px">
+        <div style="text-indent:-10000px;overflow:hidden;width:150px">Wordmark</div>
+        <div style="text-indent:-9999px;width:22px">Search</div>
+      </div>`);
+    assert.deepEqual(issues, []);
+  });
+  await t.test("visible collisions and modest negative indents still warn", async () => {
+    const issues = await inspect(`
+      <div id="cut" style="text-indent:-12px;overflow:hidden">Description</div>
+      <div style="position:absolute;top:80px">First label</div>
+      <div style="position:absolute;top:80px">Second label</div>`);
+    assert.deepEqual(issues.map(i => i.rule), ["clipped-text", "text-overlap"]);
+  });
   await t.test("vertical clipping and RTL overflow retain selectors", async () => {
     assert.equal((await inspect('<div id="clip" style="height:15px;overflow:hidden">Alpha<br>Beta</div>'))[0].selector, "#clip");
     await page.setContent('<!doctype html><html dir="rtl"><body><main id="wide" style="width:680px">مرحبا</main>');

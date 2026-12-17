@@ -111,6 +111,9 @@ export function detect(): Finding[] {
       range.selectNodeContents(node);
       for (const rect of range.getClientRects()) {
         if (rect.width < 2 || rect.height < 2) continue;
+        // Image replacement can move a label far outside even an ancestor's clip.
+        // Keep ordinary hanging indents and any partially visible text measurable.
+        if (rect.right <= 0 && parseFloat(style(el).textIndent) <= -1000) continue;
         let visible = true;
         for (let p: HTMLElement | null = el; p && p !== root; p = p.parentElement) {
           const s = style(p);
@@ -124,7 +127,7 @@ export function detect(): Finding[] {
           const clipY = dy > tolerance && ["hidden", "clip"].includes(s.overflowY);
           if (clipX || clipY) {
             if (box.width > 3 && box.height > 3 && s.textOverflow !== "ellipsis" &&
-                s.webkitLineClamp === "none" && s.clipPath === "none" && s.textIndent !== "-9999px") {
+                s.webkitLineClamp === "none" && s.clipPath === "none") {
               add("clipped-text", p, "Text crosses the " + (clipX ? "horizontal" : "vertical") +
                 " clipping edge by " + Math.round(clipX ? dx : dy) + "px.");
             }
@@ -134,7 +137,10 @@ export function detect(): Finding[] {
           if ((dx > tolerance && s.overflowX !== "visible") ||
               (dy > tolerance && s.overflowY !== "visible")) { visible = false; break; }
         }
-        if (visible && rect.right > 0 && rect.left < viewport) text.push({ el, rect });
+        // Skip links may be parked above the document until focused.
+        if (visible && rect.bottom + window.scrollY > 0 && rect.right > 0 && rect.left < viewport) {
+          text.push({ el, rect });
+        }
       }
     }
   }
