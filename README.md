@@ -6,11 +6,29 @@
 
 **[Try the live demo](https://teamninja999.github.io/LayoutProof/) · [Download for Windows x64](https://github.com/TeamNinja999/LayoutProof/releases/download/v0.2.0/LayoutProof-Windows-x64.msi) · [Portable ZIP](https://github.com/TeamNinja999/LayoutProof/releases/download/v0.2.0/LayoutProof-Portable-x64.zip) · [Real website tests](docs/field-tests.md)**
 
+## Try it with npx
+
+Use Node.js 22+ with npm and Chrome or Edge installed. [LayoutProof on npm](https://www.npmjs.com/package/layoutproof) checks eight viewport widths by default.
+
+```sh
+npx layoutproof https://example.com
+```
+
+Replace the URL with your page. To check both sides of a CSS breakpoint and save an annotated report, run:
+
+```sh
+npx layoutproof https://example.com --widths 480,481 --report layout.html
+```
+
+Open `layout.html` in your browser. Choose a new filename for each run. For pull requests, use the [GitHub Action](https://github.com/marketplace/actions/layoutproof).
+
 ## See a one-pixel difference
 
 [Open the interactive demo](https://teamninja999.github.io/LayoutProof/). At **480 px**, the trail card extends past the edge, the meeting point is cut off, two labels overlap and a notice blocks the button. Choose **481** to leave the broken CSS breakpoint. Switch back to **480** and select **Apply fixes** to compare the corrected layout at the same width.
 
-[![Interactive example of the trail card extending beyond a 480px viewport](assets/interactive.png)](https://teamninja999.github.io/LayoutProof/)
+[![LayoutProof shows four issues at 480px, none at 481px, and the fixes at 480px](assets/demo.gif)](https://teamninja999.github.io/LayoutProof/)
+
+[View the still image](assets/interactive.png)
 
 The demo runs the detection rules in your browser on a built-in example. Each finding expands to explain the problem. The example has hand-written fixes. To scan other sites, use the desktop app or the CLI.
 
@@ -92,7 +110,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: TeamNinja999/LayoutProof@main
+      - uses: TeamNinja999/LayoutProof@v0.3.0
         with:
           target: index.html
           widths: '320,390,768,1440'
