@@ -110,7 +110,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: TeamNinja999/LayoutProof@v0.3.0
+      - uses: TeamNinja999/LayoutProof@v0.3.1
         with:
           target: index.html
           widths: '320,390,768,1440'
