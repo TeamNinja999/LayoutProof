@@ -19,3 +19,11 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm test
       - run: npm pack --dry-run
+      - name: Exercise the local Action on the bundled example
+        if: matrix.node == 24
+        uses: ./
+        with:
+          target: examples/broken.html
+          widths: '768'
+          smart: 'true'
+          fail-on: never

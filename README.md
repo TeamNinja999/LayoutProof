@@ -4,7 +4,17 @@
 
 **Find the screen widths where your page breaks.** Paste a URL or choose an HTML file. LayoutProof checks for sideways scrolling, cut-off text, overlapping labels and blocked buttons. You get an offline report with marked screenshots and the CSS selectors to inspect.
 
-**[Try the live demo](https://teamninja999.github.io/LayoutProof/) · [Download for Windows x64](https://github.com/TeamNinja999/LayoutProof/releases/download/v0.3.1/LayoutProof-Windows-x64.msi) · [Portable ZIP](https://github.com/TeamNinja999/LayoutProof/releases/download/v0.3.1/LayoutProof-Portable-x64.zip) · [Real website tests](docs/field-tests.md)**
+**[Try the live demo](https://teamninja999.github.io/LayoutProof/) · [Download for Windows x64](https://github.com/TeamNinja999/LayoutProof/releases/download/v0.4.0/LayoutProof-Windows-x64.msi) · [Portable ZIP](https://github.com/TeamNinja999/LayoutProof/releases/download/v0.4.0/LayoutProof-Portable-x64.zip) · [Real website tests](docs/field-tests.md)**
+
+## New in v0.4.0 · Smart Breakpoints
+
+Your CSS changes at 790px. Your usual tests run at 768 and 1024. Add one flag to check **789, 790 and 791px** alongside your usual widths.
+
+```sh
+npx layoutproof https://example.com --smart --report smart.html
+```
+
+Replace the URL with your site. Try the [one-pixel demo](https://teamninja999.github.io/LayoutProof/) or read the [field results](docs/smart-breakpoints.md). On Windows, select **Smart Breakpoints** in the screen widths menu. For GitHub Actions, add `smart: 'true'` under `with`.
 
 ## Try it with npx
 
@@ -34,8 +44,8 @@ The demo runs the detection rules in your browser on a built-in example. Each fi
 
 ## Scan your first page without writing code
 
-1. On **Windows 10 or 11 x64**, make sure Chrome or Edge is installed. [Download the installer](https://github.com/TeamNinja999/LayoutProof/releases/download/v0.3.1/LayoutProof-Windows-x64.msi), open the MSI and follow the setup prompts. Launch **LayoutProof** from Start. Node.js and Playwright are included.
-2. Prefer a portable copy? [Download the ZIP](https://github.com/TeamNinja999/LayoutProof/releases/download/v0.3.1/LayoutProof-Portable-x64.zip), extract the entire archive, open the **app** folder and double-click **LayoutProof.exe**. Keep the files together.
+1. On **Windows 10 or 11 x64**, make sure Chrome or Edge is installed. [Download the installer](https://github.com/TeamNinja999/LayoutProof/releases/download/v0.4.0/LayoutProof-Windows-x64.msi), open the MSI and follow the setup prompts. Launch **LayoutProof** from Start. Node.js and Playwright are included.
+2. Prefer a portable copy? [Download the ZIP](https://github.com/TeamNinja999/LayoutProof/releases/download/v0.4.0/LayoutProof-Portable-x64.zip), extract the entire archive, open the **app** folder and double-click **LayoutProof.exe**. Keep the files together.
 3. Paste a trusted page address, use **Browse** to select an HTML file, or select **Try broken page** to practice. **Quick check** covers 360, 768 and 1280 px. **Mobile** checks five narrower widths. **Full check** covers eight widths.
 4. Choose **Scan page**. When the scan finishes, your browser opens the report. Use **Open reports folder** to return to earlier scans.
 
@@ -50,7 +60,7 @@ This is an unsigned Windows build. Windows may show an unknown publisher warning
 - **Choose a width.** Orange dots mark samples with findings. Compare nearby widths to narrow down the breakpoint.
 - **Match the outline to a finding.** Red marks page overflow. Amber marks warnings that need a visual check. The CSS selector identifies a likely element to inspect.
 - **Confirm the cause.** In the example, the 510px card starts 28px from the left. Its right edge sits at 538px, so it exceeds a 480px window by 58px. Letting the card size itself to its container fixes that case.
-- **Scan again.** Check the width that failed and its neighbors. The scanner measures only the widths you choose.
+- **Scan again.** Check the width that failed and its neighbors. Smart mode adds nearby widths automatically for supported CSS breakpoints.
 
 ## Tests on real websites
 
@@ -110,8 +120,9 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: TeamNinja999/LayoutProof@v0.3.1
+      - uses: TeamNinja999/LayoutProof@v0.4.0
         with:
+          smart: 'true'
           target: index.html
           widths: '320,390,768,1440'
           fail-on: error
@@ -137,6 +148,7 @@ A warning asks for a visual review. Overlay designs, transforms, decorative text
 | Option | Behavior |
 | --- | --- |
 | `--widths` | Comma-separated widths or `start:end:step` ranges. The endpoint is included when the step lands on it. Up to 256 distinct widths, each 100–4096px. Defaults to 320, 375, 390, 430, 768, 1024, 1280 and 1440. |
+| `--smart` | Keep the base widths and check up to 12 CSS width breakpoints per page. Extra widths also repeat any `--click`. See [scope and limits](docs/smart-breakpoints.md). |
 | `--height` | Viewport height in CSS pixels, 100–4096. Default 900. |
 | `--browser` | `auto` tries Playwright Chromium, installed Chrome and Edge in order. Select `chromium`, `chrome` or `msedge` to pin the browser. |
 | `--click` | Click one unique Playwright locator before measuring. Use a safe action, since the click repeats for every target and width. |

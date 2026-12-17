@@ -1,6 +1,6 @@
 {
   "name": "layoutproof",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "Find responsive layout regressions in Chromium. Local CLI, JSON and standalone visual reports.",
   "type": "module",
   "license": "MIT",
@@ -19,6 +19,7 @@
     "assets/banner.png",
     "assets/report.png",
     "docs/validation.md",
+    "docs/smart-breakpoints.md",
     "CONTRIBUTING.md",
     "examples/broken.html"
   ],

@@ -70,7 +70,8 @@ class LayoutProof {
         var path = Path.Combine(folder, "Scan-" + DateTime.Now.ToString("yyyy-MM-dd-HHmmss") + "-" + Guid.NewGuid().ToString("N").Substring(0,6) + ".html");
         var start = new ProcessStartInfo {
             FileName = Path.Combine(Home, "node.exe"), WorkingDirectory = Home,
-            Arguments = "dist/cli.js --fail-on never --timeout 20000 --widths " + widths +
+            Arguments = "dist/cli.js --fail-on never --timeout 20000 --widths " +
+                (widths == "smart" ? Widths[0] + " --smart" : widths) +
                 " --report \"" + path + "\" -- \"" + Address(input) + "\"",
             UseShellExecute = false, CreateNoWindow = true, RedirectStandardError = true
         };
@@ -91,10 +92,11 @@ class LayoutProof {
         if (running) return;
         try {
             var input = demo ? Path.Combine(Home, "examples", "broken.html") : Address(target.Text);
-            var widths = demo ? "360,480,481,768" : Widths[sizes.SelectedIndex];
+            var widths = demo || sizes.SelectedIndex == 3 ? "smart" : Widths[sizes.SelectedIndex];
             running = progress.IsIndeterminate = true;
             scan.IsEnabled = example.IsEnabled = browse.IsEnabled = sizes.IsEnabled = target.IsEnabled = false;
-            status.Text = "Checking " + widths.Split(',').Length + " widths and capturing screenshots…";
+            status.Text = widths == "smart" ? "Finding CSS breakpoints and checking nearby widths…" :
+                "Checking " + widths.Split(',').Length + " widths and capturing screenshots…";
             var report = await Task.Run(() => Generate(input, widths, Reports));
             status.Text = demo ? "Demo complete. Compare 480 and 481 px in the report." : "Report saved. You can reopen it from the reports folder.";
             Open(report);

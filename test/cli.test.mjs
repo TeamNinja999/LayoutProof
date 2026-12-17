@@ -8,6 +8,7 @@ import { pathToFileURL } from "node:url";
 import { chromium } from "playwright";
 import { parse, widthsFor } from "../dist/options.js";
 import { scan } from "../dist/scan.js";
+import { planWidths } from "../dist/smart.js";
 import { detect } from "../dist/detect.js";
 import { render } from "../dist/report.js";
 import { createServer } from "node:http";
@@ -22,6 +23,37 @@ test("widths are sorted, inclusive on step boundaries and deduplicated", () => {
   assert.deepEqual(widthsFor("375,320:380:20,320"), [320,340,360,375,380]);
   for (const arg of ["", "320,", "500:300:1", "320:400:0", "320:600:1", "1e3", "9000"])
     assert.throws(() => widthsFor(arg));
+});
+
+test("smart widths cover fractional and chained ranges, preserve base widths and respect limits", () => {
+  const plan = planWidths([480, 768], [
+    "(min-width:480px)", "(480px <= width < 700.5px)", "(max-width: 480px)",
+    "print and (width: 800px), screen and (width > 100px)", "(width:4096px)",
+    "(max-height: 500px)", "(min-device-width:900px)", "(min-width: 30em)"
+  ]);
+  assert.deepEqual(plan.breakpoints, [100,480,700.5,4096]);
+  assert.deepEqual(plan.widths, [100,101,479,480,481,700,701,768,4095,4096]);
+  const many = Array.from({length: 14}, (_, i) => '(width:' + (500+i*10) + 'px)');
+  assert.equal(planWidths([360], many).skipped, 2);
+  assert.equal(planWidths(Array.from({length:255}, (_,i) => 100+i), many).skipped, 14);
+});
+
+test("smart mode finds a one-pixel regression in linked CSS without scanning iframe rules", async t => {
+  const dir = await mkdtemp(join(tmpdir(), "lp-smart-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  await writeFile(join(dir, "index.html"), '<!doctype html><link rel="stylesheet" href="screen.css"><main>Test</main><iframe src="frame.html"></iframe>');
+  await writeFile(join(dir, "screen.css"), '@media (width: 611px) { main { width: 900px } }');
+  await writeFile(join(dir, "frame.html"), '<style>@media (max-width:777px){body{color:red}}</style>');
+  const base = run(dir, "--widths", "390,768", "--json", "-");
+  assert.equal(base.status, 0, base.stderr);
+  assert.equal(JSON.parse(base.stdout).results[0].smart, undefined);
+  const smart = run(dir, join(dir,"frame.html"), "--smart", "--widths", "390,768", "--json", "-");
+  assert.equal(smart.status, 1, smart.stderr);
+  const [first, second] = JSON.parse(smart.stdout).results;
+  assert.deepEqual(first.smart.breakpoints, [611]);
+  assert.deepEqual(first.samples.map(s => s.width), [390,610,611,612,768]);
+  assert.deepEqual(first.samples.filter(s => s.findings.length).map(s => s.width), [611]);
+  assert.deepEqual(second.smart.breakpoints, [777]);
 });
 
 test("invalid args return 2 and the help command works without launching a browser", async () => {

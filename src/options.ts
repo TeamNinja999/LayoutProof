@@ -6,6 +6,7 @@ export const help = `LayoutProof  •  Responsive layout checks in Chromium
 Usage: layoutproof <url | file.html | directory>... [options]
 
   --widths <list>     320,375,390,430,768,1024,1280,1440 or start:end:step
+  --smart             Also check both sides of up to 12 CSS width breakpoints (px)
   --height <px>       Viewport height (default 900)
   --click <selector>  Click one matching element before checking the layout
   --wait <ms>         Additional delay after page load (default 0)
@@ -49,6 +50,7 @@ export function parse(argv: string[]) {
   const { values: v, positionals: inputs } = parseArgs({
     args: argv, allowPositionals: true,
     options: {
+      smart: { type: "boolean" },
       widths: str, height: str, browser: str, wait: str, timeout: str, json: str, report: str, click: str,
       "fail-on": str, help: { type: "boolean", short: "h" }, version: { type: "boolean", short: "v" }
     }
@@ -69,7 +71,7 @@ export function parse(argv: string[]) {
   return {
     inputs, fail, json: v.json, html: v.report,
     options: {
-      browser: browser as "auto" | "chrome" | "msedge" | "chromium",
+      smart: v.smart, browser: browser as "auto" | "chrome" | "msedge" | "chromium",
       click: v.click, screenshots: !!v.report, widths: widthsFor(v.widths ?? "320,375,390,430,768,1024,1280,1440"),
       height: number(v.height ?? "900", 100, 4096, "Height"),
       wait: number(v.wait ?? "0", 0, 120000, "Wait"),

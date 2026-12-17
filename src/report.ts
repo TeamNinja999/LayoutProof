@@ -23,6 +23,12 @@ function viewer({ report, photos }: Data) {
     const selected = result.samples.findIndex(s => s.findings.length);
     [...byId("targets").children].forEach((el,n) => el.setAttribute("aria-pressed", String(n === i)));
     byId("path").textContent = result.target;
+    if (result.smart) {
+      const { breakpoints, skipped } = result.smart;
+      byId("path").append(make("div", "Smart Breakpoints: " +
+        (breakpoints.length ? breakpoints.join(", ") + "px" : "none found") +
+        (skipped ? " · " + skipped + " skipped (scan limit)" : "")));
+    }
     byId("widths").replaceChildren();
     function selectWidth(j: number) {
       const { width, findings } = result.samples[j];

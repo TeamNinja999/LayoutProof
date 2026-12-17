@@ -26,9 +26,10 @@ class Smoke {
         png.Frames.Add(BitmapFrame.Create(picture));
         using (var file = File.Create(Path.Combine(args[0], "desktop.png"))) png.Save(file);
         var path = (string)type.GetMethod("Generate").Invoke(null, new object[]{
-           Path.Combine(home, "examples","broken.html"), "480,481", args[0] });
+           Path.Combine(home, "examples","broken.html"), "smart", args[0] });
         var html = File.ReadAllText(path);
-        if (!html.Contains("page-overflow") || !html.Contains("\"width\":481,\"findings\":[]"))
+        if (!html.Contains("\"breakpoints\":[480]") || !html.Contains("page-overflow") ||
+            !html.Contains("\"width\":481,\"findings\":[]"))
             throw new Exception("Unexpected scan results");
         Console.WriteLine("Desktop scan OK " + path);
     }

@@ -14,6 +14,11 @@ function summary(report: Report) {
   const lines = ["LayoutProof  /  " + report.browser + "  /  " + report.height + "px high"];
   for (const result of report.results) {
     lines.push("", result.target + "  ·  " + result.samples.length + " widths");
+    if (result.smart) {
+      const { breakpoints, skipped } = result.smart;
+      lines.push("  Smart Breakpoints: " + (breakpoints.length ? breakpoints.join(", ") + "px" : "none found") +
+        (skipped ? " · " + skipped + " skipped (scan limit)" : ""));
+    }
     const groups = new Map<string, { message: string; widths: number[] }>();
     for (const { width, findings } of result.samples) {
       for (const f of findings) {

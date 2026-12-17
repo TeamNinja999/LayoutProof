@@ -51,6 +51,7 @@
     <ComboBoxItem>Quick check   ·   360, 768 and 1280 px</ComboBoxItem>
     <ComboBoxItem>Mobile   ·   320, 360, 375, 390 and 430 px</ComboBoxItem>
     <ComboBoxItem>Full check   ·   8 widths from 320 to 1440 px</ComboBoxItem>
+    <ComboBoxItem>Smart Breakpoints   ·   Quick check + CSS boundaries</ComboBoxItem>
    </ComboBox>
    <DockPanel Margin="0,22,0,0" Height="48">
     <Button Name="Example" DockPanel.Dock="Right" Margin="10,0,0,0">Try broken page</Button>
