@@ -6,7 +6,7 @@
 - Regression tests still flag visible label collisions and ordinary text clipping.
 - In 33 viewport checks across six projects and five public pages, the update removed nine false warnings on MDN and Wikipedia. The other four findings remained.
 
-Use `npx layoutproof@0.3.1 https://example.com` or `TeamNinja999/LayoutProof@v0.3.1`. This update covers the CLI, GitHub Action and interactive demo. Windows downloads remain on v0.2.0.
+Use `npx layoutproof@0.3.1 https://example.com` or `TeamNinja999/LayoutProof@v0.3.1`. The Windows installer and portable ZIP include the same updated scanner as the CLI, GitHub Action and interactive demo.
 
 ## 0.3.0 · GitHub Action
 

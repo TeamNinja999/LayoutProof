@@ -4,7 +4,7 @@ The launcher is a WPF app written in C#. It runs the same compiled TypeScript CL
 
 ## Build
 
-Use Windows x64, PowerShell 7, the .NET Framework 4.8 compiler, an official signed Node.js x64 binary and npm. Version 0.2.0 was packaged with Node.js 24.18.0, Playwright 1.66.0 and [WiX 3.14.1](https://github.com/wixtoolset/wix3/releases/tag/wix3141rtm). Extract the WiX binaries ZIP. Obtain the [Node.js license](https://github.com/nodejs/node/blob/v24.18.0/LICENSE) matching your runtime version, including third-party notices.
+Use Windows x64, PowerShell 7, the .NET Framework 4.8 compiler, an official signed Node.js x64 binary and npm. Version 0.3.1 was packaged with Node.js 24.18.0, Playwright 1.66.0 and [WiX 3.14.1](https://github.com/wixtoolset/wix3/releases/tag/wix3141rtm). Extract the WiX binaries ZIP. Obtain the [Node.js license](https://github.com/nodejs/node/blob/v24.18.0/LICENSE) matching your runtime version, including third-party notices.
 
 From a fresh checkout with an empty build directory, run the following with your local file paths.
 

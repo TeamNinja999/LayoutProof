@@ -4,7 +4,7 @@
 
 **Find the screen widths where your page breaks.** Paste a URL or choose an HTML file. LayoutProof checks for sideways scrolling, cut-off text, overlapping labels and blocked buttons. You get an offline report with marked screenshots and the CSS selectors to inspect.
 
-**[Try the live demo](https://teamninja999.github.io/LayoutProof/) · [Download for Windows x64](https://github.com/TeamNinja999/LayoutProof/releases/download/v0.2.0/LayoutProof-Windows-x64.msi) · [Portable ZIP](https://github.com/TeamNinja999/LayoutProof/releases/download/v0.2.0/LayoutProof-Portable-x64.zip) · [Real website tests](docs/field-tests.md)**
+**[Try the live demo](https://teamninja999.github.io/LayoutProof/) · [Download for Windows x64](https://github.com/TeamNinja999/LayoutProof/releases/download/v0.3.1/LayoutProof-Windows-x64.msi) · [Portable ZIP](https://github.com/TeamNinja999/LayoutProof/releases/download/v0.3.1/LayoutProof-Portable-x64.zip) · [Real website tests](docs/field-tests.md)**
 
 ## Try it with npx
 
@@ -34,8 +34,8 @@ The demo runs the detection rules in your browser on a built-in example. Each fi
 
 ## Scan your first page without writing code
 
-1. On **Windows 10 or 11 x64**, make sure Chrome or Edge is installed. [Download the installer](https://github.com/TeamNinja999/LayoutProof/releases/download/v0.2.0/LayoutProof-Windows-x64.msi), open the MSI and follow the setup prompts. Launch **LayoutProof** from Start. Node.js and Playwright are included.
-2. Prefer a portable copy? [Download the ZIP](https://github.com/TeamNinja999/LayoutProof/releases/download/v0.2.0/LayoutProof-Portable-x64.zip), extract the entire archive, open the **app** folder and double-click **LayoutProof.exe**. Keep the files together.
+1. On **Windows 10 or 11 x64**, make sure Chrome or Edge is installed. [Download the installer](https://github.com/TeamNinja999/LayoutProof/releases/download/v0.3.1/LayoutProof-Windows-x64.msi), open the MSI and follow the setup prompts. Launch **LayoutProof** from Start. Node.js and Playwright are included.
+2. Prefer a portable copy? [Download the ZIP](https://github.com/TeamNinja999/LayoutProof/releases/download/v0.3.1/LayoutProof-Portable-x64.zip), extract the entire archive, open the **app** folder and double-click **LayoutProof.exe**. Keep the files together.
 3. Paste a trusted page address, use **Browse** to select an HTML file, or select **Try broken page** to practice. **Quick check** covers 360, 768 and 1280 px. **Mobile** checks five narrower widths. **Full check** covers eight widths.
 4. Choose **Scan page**. When the scan finishes, your browser opens the report. Use **Open reports folder** to return to earlier scans.
 
