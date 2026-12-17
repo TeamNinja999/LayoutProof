@@ -1,0 +1,51 @@
+name: LayoutProof
+description: Check responsive layouts in Chrome and save HTML and JSON reports
+branding:
+  icon: monitor
+  color: green
+inputs:
+  target:
+    description: HTML file, directory or URL to scan
+    default: index.html
+  widths:
+    description: Comma-separated viewport widths in pixels
+    default: '320,390,768,1440'
+  fail-on:
+    description: Fail on error, warning or never
+    default: error
+  artifact-name:
+    description: Unique report artifact name for this run
+    default: layoutproof-report
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v6
+      with:
+        node-version: '24'
+    - name: Build LayoutProof
+      shell: bash
+      run: |
+        cd "$GITHUB_ACTION_PATH"
+        npm ci --ignore-scripts --include=dev
+        npm run build
+    - name: Scan responsive layouts
+      id: scan
+      shell: bash
+      env:
+        TARGET: ${{ inputs.target }}
+        WIDTHS: ${{ inputs.widths }}
+        LEVEL: ${{ inputs.fail-on }}
+      run: |
+        out="$(mktemp -d "$RUNNER_TEMP/layoutproof.XXXXXXXX")"
+        echo "folder=$out" >> "$GITHUB_OUTPUT"
+        node "$GITHUB_ACTION_PATH/dist/cli.js" "$TARGET" --browser chrome \
+          --widths "$WIDTHS" --fail-on "$LEVEL" \
+          --report "$out/report.html" --json "$out/report.json"
+    - name: Save reports even when the scan finds problems
+      if: ${{ !cancelled() && steps.scan.outputs.folder != '' }}
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ inputs.artifact-name }}
+        path: ${{ steps.scan.outputs.folder }}
+        retention-days: 7
+        if-no-files-found: warn

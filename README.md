@@ -4,7 +4,7 @@
 
 **Find the screen widths where your page breaks.** Paste a URL or choose an HTML file. LayoutProof checks for sideways scrolling, cut-off text, overlapping labels and blocked buttons. You get an offline report with marked screenshots and the CSS selectors to inspect.
 
-**[Try the live demo](https://teamninja999.github.io/LayoutProof/) · [Download for Windows x64](https://github.com/TeamNinja999/LayoutProof/releases/latest/download/LayoutProof-Windows-x64.msi) · [Portable ZIP](https://github.com/TeamNinja999/LayoutProof/releases/latest/download/LayoutProof-Portable-x64.zip) · [Real website tests](docs/field-tests.md)**
+**[Try the live demo](https://teamninja999.github.io/LayoutProof/) · [Download for Windows x64](https://github.com/TeamNinja999/LayoutProof/releases/download/v0.2.0/LayoutProof-Windows-x64.msi) · [Portable ZIP](https://github.com/TeamNinja999/LayoutProof/releases/download/v0.2.0/LayoutProof-Portable-x64.zip) · [Real website tests](docs/field-tests.md)**
 
 ## See a one-pixel difference
 
@@ -16,8 +16,8 @@ The demo runs the detection rules in your browser on a built-in example. Each fi
 
 ## Scan your first page without writing code
 
-1. On **Windows 10 or 11 x64**, make sure Chrome or Edge is installed. [Download the installer](https://github.com/TeamNinja999/LayoutProof/releases/latest/download/LayoutProof-Windows-x64.msi), open the MSI and follow the setup prompts. Launch **LayoutProof** from Start. Node.js and Playwright are included.
-2. Prefer a portable copy? [Download the ZIP](https://github.com/TeamNinja999/LayoutProof/releases/latest/download/LayoutProof-Portable-x64.zip), extract the entire archive, open the **app** folder and double-click **LayoutProof.exe**. Keep the files together.
+1. On **Windows 10 or 11 x64**, make sure Chrome or Edge is installed. [Download the installer](https://github.com/TeamNinja999/LayoutProof/releases/download/v0.2.0/LayoutProof-Windows-x64.msi), open the MSI and follow the setup prompts. Launch **LayoutProof** from Start. Node.js and Playwright are included.
+2. Prefer a portable copy? [Download the ZIP](https://github.com/TeamNinja999/LayoutProof/releases/download/v0.2.0/LayoutProof-Portable-x64.zip), extract the entire archive, open the **app** folder and double-click **LayoutProof.exe**. Keep the files together.
 3. Paste a trusted page address, use **Browse** to select an HTML file, or select **Try broken page** to practice. **Quick check** covers 360, 768 and 1280 px. **Mobile** checks five narrower widths. **Full check** covers eight widths.
 4. Choose **Scan page**. When the scan finishes, your browser opens the report. Use **Open reports folder** to return to earlier scans.
 
@@ -74,6 +74,34 @@ node dist/cli.js http://localhost:3000 --json - --fail-on warning
 ```
 
 Use a fresh path for each report. LayoutProof refuses to overwrite existing files. To try the installed command from a local checkout, run `npm link` after building and use `layoutproof` in place of `node dist/cli.js`.
+
+## GitHub Action
+
+Save this as `.github/workflows/layoutproof.yml`. For a built site, add your build step after checkout and set `target` to its HTML file.
+
+~~~yaml
+name: LayoutProof
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  layout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: TeamNinja999/LayoutProof@main
+        with:
+          target: index.html
+          widths: '320,390,768,1440'
+          fail-on: error
+~~~
+
+Pin the Action to a reviewed commit for production. Use GitHub-hosted Ubuntu with Chrome. The Action builds its own CLI with Node 24. It accepts one file, directory or URL. Choose `warning` for stricter checks or `never` to report findings without failing. Scan errors still fail.
+
+Open **Actions → run → Artifacts → layoutproof-report** and extract the ZIP to view report.html and report.json. Reports may contain screenshots and page content. Scan public test data only. Artifacts expire after seven days. Set a unique `artifact-name` for each invocation in a matrix.
 
 ## What gets checked
 
